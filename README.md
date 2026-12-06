@@ -1,0 +1,333 @@
+# Vulnerability Assessment Lab 4 – DVWA
+
+## 1. Introduction
+
+This lab focuses on identifying and demonstrating common web application vulnerabilities using **Damn Vulnerable Web Application (DVWA)**. DVWA is an intentionally vulnerable web application designed for cybersecurity education and practical penetration testing.
+
+The objective of this lab is to understand how web application vulnerabilities can be exploited in a controlled environment, observe their effects, and analyse the security weaknesses that allow them to occur.
+
+The activities were conducted using Kali Linux, a local DVWA installation, and Burp Suite for HTTP request analysis.
+
+---
+
+## 2. Environment Setup
+
+### Activity 1: Installing and Configuring DVWA
+
+DVWA was downloaded from its official GitHub repository and configured on the Kali Linux environment.
+
+The application was moved into the Apache web server directory so that it could be accessed through the local web browser.
+
+The configuration file was prepared, and the Apache and MariaDB services were started.
+
+The service status was checked to ensure that both services were active before proceeding with the vulnerability assessment.
+
+### Commands and Actions Performed
+
+- Cloned the DVWA repository from GitHub.
+- Entered the DVWA directory.
+- Configured the application settings.
+- Moved the DVWA directory into the Apache web directory.
+- Started Apache and MariaDB.
+- Verified that both services were running.
+
+### Findings
+
+The setup was successful, and both Apache and MariaDB were reported as active.
+
+The DVWA application was accessible through the local web server. The DVWA security status page showed that PHP and MySQL/MariaDB components were installed and available.
+
+However, the configuration page also displayed several settings that were not fully configured, including:
+
+- `mod_rewrite` was not enabled.
+- The API vendor files were not installed.
+- The CAPTCHA key was missing.
+- The upload and configuration directories were not writable.
+- `allow_url_include` was enabled.
+
+These findings indicate that the application environment was functional but contained configuration limitations and potentially risky settings.
+
+Enabling URL inclusion can increase the risk of file inclusion vulnerabilities if user-controlled input is not properly validated.
+
+---
+
+## 3. Brute Force Attack
+
+### Activity 2: Brute Force Authentication Testing
+
+A brute force attack was performed against the DVWA login functionality.
+
+The objective was to demonstrate how an attacker could attempt multiple password combinations to identify valid authentication credentials.
+
+The login page was accessed, and automated password guessing was performed against the account in the controlled DVWA environment.
+
+The authentication responses were examined to determine whether a valid password could be identified.
+
+### Findings
+
+The testing demonstrated that password guessing could successfully authenticate to the application.
+
+The final screenshot showed a successful login message:
+
+`Welcome to the password protected area admin`
+
+This indicates that the tested login mechanism allowed a password guess to succeed.
+
+The activity demonstrates the security risks of weak passwords and insufficient login protection.
+
+If a real application does not implement effective rate limiting, account lockout, or additional authentication controls, attackers may repeatedly attempt passwords until valid credentials are discovered.
+
+### Security Implications
+
+- Unauthorized access may occur through password guessing.
+- Weak passwords can be discovered through repeated attempts.
+- Lack of rate limiting increases the feasibility of automated attacks.
+- Successful authentication may expose restricted application functionality.
+
+### Conclusion
+
+The brute force activity demonstrated the importance of strong password policies and authentication controls.
+
+Recommended protections include account-based rate limiting, temporary lockouts, multi-factor authentication, and monitoring repeated failed login attempts.
+
+---
+
+## 4. Command Injection
+
+### Activity 3: Command Injection Testing
+
+Command injection was tested using the DVWA Command Injection module.
+
+The application provides a functionality that allows users to enter an IP address and perform a ping operation.
+
+The initial test involved entering a normal IP address to observe the expected ping response.
+
+Next, additional command syntax was introduced into the input to determine whether the application would execute commands beyond the intended ping operation.
+
+The resulting output was examined to identify whether the server executed the additional command.
+
+### Findings
+
+The screenshot demonstrated that the application accepted an input containing an additional command.
+
+The ping operation executed successfully, and the output also displayed Linux system information generated by the additional command.
+
+The returned information included details about the operating system and kernel environment.
+
+This confirms that the application was vulnerable to command injection in the tested configuration.
+
+The vulnerability occurred because user-controlled input was passed into a system command without sufficient validation or safe command handling.
+
+### Security Implications
+
+Command injection may allow an attacker to:
+
+- Execute unintended operating system commands.
+- Retrieve information about the server environment.
+- Access files permitted to the web server account.
+- Potentially compromise the server if excessive privileges are available.
+
+The impact depends on the privileges of the web server process and the commands that can be executed.
+
+### Conclusion
+
+The activity successfully demonstrated command injection.
+
+Applications should avoid constructing operating system commands directly from user input. Safer alternatives include using dedicated libraries, strict input validation, and executing processes with restricted privileges.
+
+---
+
+## 5. Cross-Site Request Forgery (CSRF)
+
+### Activity 4: Cross-Site Request Forgery Testing
+
+The CSRF vulnerability was examined using the DVWA password-changing functionality.
+
+The application provides a form that allows a user to change an account password.
+
+During the test, the password-changing request was examined to understand how the application processed the submitted action.
+
+The screenshot showed a password change operation being completed successfully.
+
+### Findings
+
+The application displayed the message:
+
+`Password Changed.`
+
+This demonstrated that the password-changing action could be performed through the tested request.
+
+The activity illustrates the security risk of applications that process sensitive state-changing requests without sufficient CSRF protection.
+
+If a victim is authenticated to a vulnerable application and visits a malicious website, the website may attempt to cause the victim's browser to submit an unwanted request using the existing authenticated session.
+
+The successful password change alone does not prove that a cross-origin attack was completed. However, it demonstrates the state-changing functionality that requires appropriate CSRF protections.
+
+### Security Implications
+
+- An authenticated user may be tricked into performing unwanted actions.
+- Account settings may be changed without the user's intended interaction.
+- Sensitive operations may be abused if requests are not properly protected.
+
+### Conclusion
+
+The activity demonstrated the password-changing functionality and highlighted the importance of protecting state-changing requests.
+
+Recommended protections include anti-CSRF tokens, appropriate SameSite cookie settings, origin validation, and requiring additional verification for sensitive account changes.
+
+---
+
+## 6. File Inclusion
+
+### Activity 5: File Inclusion Vulnerability Testing
+
+The File Inclusion module was used to investigate whether the application could load files based on user-controlled parameters.
+
+The page parameter was examined because it determines which page or file the application attempts to display.
+
+The application configuration initially displayed a warning indicating that the PHP setting `allow_url_include` was disabled.
+
+A file inclusion test was then performed by modifying the page parameter with a path traversal-style value intended to access a local system file.
+
+The resulting application response was observed.
+
+### Findings
+
+The initial configuration page indicated:
+
+`The PHP function allow_url_include is not enabled.`
+
+This showed that one PHP configuration setting restricted certain types of file inclusion.
+
+The later screenshot showed a modified page parameter containing directory traversal sequences and a reference to a system file.
+
+However, the provided screenshots do not clearly demonstrate successful disclosure of the requested system file contents.
+
+Therefore, the evidence confirms that a file inclusion test was attempted, but it does not conclusively establish successful local file disclosure.
+
+This distinction is important because a manipulated URL does not automatically mean that the vulnerability was successfully exploited.
+
+### Security Implications
+
+If a file inclusion vulnerability is present, attackers may potentially:
+
+- Access unintended local files.
+- Disclose sensitive application configuration.
+- Retrieve information about the operating system.
+- In some configurations, execute unintended code.
+
+The actual impact depends on the application's file handling logic, PHP configuration, and access permissions.
+
+### Conclusion
+
+The activity demonstrated testing of a user-controlled file inclusion parameter.
+
+The observed configuration restricted URL-based inclusion, but additional validation would be required to determine whether local file inclusion or path traversal was exploitable.
+
+Applications should use fixed file mappings, validate file identifiers, and prevent user input from directly controlling filesystem paths.
+
+---
+
+## 7. Weak Session ID
+
+### Activity 6: Session ID Randomness Analysis
+
+The Weak Session ID module was used to investigate the randomness of session-related values generated by DVWA.
+
+The application provided a Generate button that produced a new cookie value.
+
+Each time the button was clicked, the `dvwaSession` cookie received a new value.
+
+The cookie generation behaviour was examined using browser developer tools and Burp Suite.
+
+Burp Suite was then used to capture HTTP traffic and analyse the generated values with its Sequencer functionality.
+
+The purpose of the analysis was to determine whether the generated values exhibited sufficient randomness and unpredictability.
+
+### Findings
+
+The screenshots showed that the session-related cookie changed whenever the Generate button was clicked.
+
+This confirmed that the application generated new values during the test.
+
+However, changing values alone does not guarantee that a session identifier is secure. Session tokens must also be sufficiently unpredictable and resistant to guessing.
+
+The Burp Suite Sequencer screenshot showed the following results:
+
+- Approximately 530 tokens were captured.
+- No analysis errors were reported.
+- The overall randomness quality was classified as extremely poor.
+- The effective entropy was estimated as 0 bits at the 1% significance level.
+- Character-level analysis was not performed because the sample size was considered too small relative to the character set.
+
+These results indicate that the captured sample exhibited serious randomness concerns.
+
+The estimated zero effective entropy is a statistical result for the analysed sample and does not necessarily mean that every possible token has literally zero entropy.
+
+The limited sample size also means that further testing would be necessary to validate the generator's behaviour.
+
+### Security Implications
+
+Weak session identifiers may allow attackers to predict or guess valid tokens.
+
+If an attacker obtains a valid session identifier, session hijacking may allow unauthorized access to another user's authenticated session.
+
+Potential consequences include:
+
+- Unauthorized account access.
+- Session impersonation.
+- Exposure of sensitive application information.
+- Unauthorized actions performed using a victim's session.
+
+### Conclusion
+
+The Sequencer results indicated poor randomness in the tested session-related values.
+
+Applications should generate session identifiers using cryptographically secure random number generators and ensure that tokens have sufficient length and unpredictability.
+
+Session cookies should also use appropriate Secure, HttpOnly, and SameSite attributes.
+
+---
+
+## 8. Summary of Findings
+
+| Activity | Vulnerability | Finding |
+|---|---|---|
+| Environment Setup | Configuration weaknesses | DVWA was operational, but several configuration limitations and risky settings were observed. |
+| Brute Force | Weak authentication protection | Password guessing successfully reached the protected admin area. |
+| Command Injection | OS command execution | Additional command input was executed, revealing Linux system information. |
+| CSRF | Unprotected state-changing action | Password change succeeded; the screenshots do not independently establish a cross-origin CSRF exploit. |
+| File Inclusion | User-controlled file parameter | File inclusion testing was attempted, but successful file disclosure was not clearly demonstrated. |
+| Weak Session ID | Poor randomness | Burp Sequencer classified the sample's randomness as extremely poor and estimated zero effective entropy at the 1% significance level. |
+
+---
+
+## 9. Overall Conclusion
+
+This lab provided practical experience in identifying and examining common web application vulnerabilities using DVWA.
+
+The activities demonstrated how weak authentication protection, unsafe operating system command execution, insufficient request protection, potentially unsafe file handling, and poor randomness can affect application security.
+
+The brute force activity demonstrated successful authentication through password guessing, while the command injection activity confirmed that additional operating system commands could be executed through user-controlled input.
+
+The CSRF activity demonstrated a successful password-changing operation and highlighted the importance of protecting sensitive state-changing requests. File inclusion testing revealed configuration restrictions, although successful file disclosure was not confirmed by the available evidence.
+
+The Weak Session ID activity showed that the captured session-related values received an extremely poor randomness assessment from Burp Suite Sequencer.
+
+Overall, the lab highlighted the importance of secure coding practices, input validation, strong authentication, secure session management, and proper server configuration.
+
+Testing in a controlled environment helps identify these weaknesses before they can be exploited against real systems.
+
+---
+
+## 10. Limitations
+
+- Testing was conducted using an intentionally vulnerable application rather than a production environment.
+- Some findings depend on the security configuration selected within DVWA.
+- The file inclusion screenshots do not conclusively show successful sensitive file disclosure.
+- The CSRF screenshots demonstrate a password change but do not independently prove a cross-origin exploit.
+- The session randomness analysis used a limited sample of approximately 530 tokens.
+- The Sequencer result should be interpreted as evidence of poor randomness in the tested sample rather than a complete cryptographic assessment.
+
+These limitations should be considered when interpreting the findings and applying them to real-world web application security.
+
