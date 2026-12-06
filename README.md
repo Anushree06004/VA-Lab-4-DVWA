@@ -1,4 +1,4 @@
-<img width="757" height="718" alt="Screenshot 2026-12-06 155406" src="https://github.com/user-attachments/assets/982b75a7-d256-4c5e-8146-eb0fd2ca1860" /># Vulnerability Assessment Lab 4 – DVWA
+## Assessment Lab 4 – DVWA
 
 ## 1. Introduction
 Identifying and demonstrating common web application vulnerabilities using **Damn Vulnerable Web Application (DVWA)**. DVWA is an intentionally vulnerable web application designed for cybersecurity education and practical penetration testing.
