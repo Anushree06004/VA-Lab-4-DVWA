@@ -1,5 +1,6 @@
 ## Assessment Lab 4 – DVWA
-
+## ANUSHREE A/P KUMARA SWAMY
+## 52215125762
 ## 1. Introduction
 Identifying and demonstrating common web application vulnerabilities using **Damn Vulnerable Web Application (DVWA)**. DVWA is an intentionally vulnerable web application designed for cybersecurity education and practical penetration testing.
 The activities were conducted using Kali Linux, a local DVWA installation, and Burp Suite for HTTP request analysis.
