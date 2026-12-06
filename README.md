@@ -229,9 +229,8 @@ Potential consequences include:
 
 ## 9. Overall Conclusion
 
-The activities demonstrated how weak authentication protection, unsafe operating system command execution, insufficient request protection, potentially unsafe file handling, and poor randomness can affect application security. The brute force activity demonstrated successful authentication through password guessing, while the command injection activity confirmed that additional operating system commands could be executed through user-controlled input. The CSRF activity demonstrated a successful password-changing operation and highlighted the importance of protecting sensitive state-changing requests. File inclusion testing revealed configuration restrictions, although successful file disclosure was not confirmed by the available evidence.The Weak Session ID activity showed that the captured session-related values received an extremely poor randomness assessment from Burp Suite Sequencer.
+The activities demonstrated how weak authentication protection, unsafe operating system command execution, insufficient request protection, potentially unsafe file handling, and poor randomness can affect application security. The brute force activity demonstrated successful authentication through password guessing, while the command injection activity confirmed that additional operating system commands could be executed through user-controlled input. The CSRF activity demonstrated a successful password-changing operation and highlighted the importance of protecting sensitive state-changing requests. File inclusion testing revealed configuration restrictions.The Weak Session ID activity showed that the captured session-related values received an extremely poor randomness assessment from Burp Suite Sequencer.
 Overall, the lab highlighted the importance of secure coding practices, input validation, strong authentication, secure session management, and proper server configuration.
-Testing in a controlled environment helps identify these weaknesses before they can be exploited against real systems.
 
 ---
 
